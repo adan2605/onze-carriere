@@ -554,7 +554,8 @@ const Match3D = (() => {
     if (dist(us.c1, op.c1) < 140) { if (dist(us.c1, op.c2) >= 140) { const t = op.c1; op.c1 = op.c2; op.c2 = t; } else { op.c1 = dist(us.c1, '#f8fafc') > 140 ? '#f8fafc' : '#111827'; op.c2 = op.c1 === '#f8fafc' ? '#111827' : '#f8fafc'; } }
     cfg.adv = op;
     const c = (t) => ({ ovr: t.ovr, c1: t.c1, c2: t.c2 });
-    const formU = cfg.poste === 'MOC' ? '433' : (FORM_TAC[us.tac] || '433'), formA = FORM_TAC[op.tac] || '442';
+    const PV = (typeof POSTES !== 'undefined' && cfg.var && POSTES[cfg.var]) || {};
+    const formU = cfg.poste === 'MOC' && !PV.ligne ? '433' : PV.ligne === 'milieu' || PV.ligne === 'attaque' ? '442' : cfg.var === 'AG' || cfg.var === 'AD' ? '433' : (FORM_TAC[us.tac] || '433'), formA = FORM_TAC[op.tac] || '442';
     S = { cfg, cb, D: cfg.diff, T: [{ dir: 1, info: us, ps: [] }, { dir: -1, info: op, ps: [] }], clock: 0, min: cfg.debut || 0, half: (cfg.debut || 0) >= 45 ? 2 : 1,
       spm: (cfg.duree || 8) * 60 / 90, fin: 90 + (1 + R() * 3 | 0), state: 'arret', rt: 2, score: [cfg.scoreInit ? cfg.scoreInit[0] : 0, cfg.scoreInit ? cfg.scoreInit[1] : 0],
       ball: { x: 0, y: .2, z: 0, vx: 0, vy: 0, vz: 0, owner: null, recv: null, lastKick: null, last: 0, noPick: null, npT: 0, shot: null, spin: 0 },
@@ -562,9 +563,10 @@ const Match3D = (() => {
       log: [], stam: 1, msgT: 0, hudT: 0, camMode: 'joueur', call: 0, profondeur: 0, assist: null, cartons: 0, expulse: false, protect: null, setp: null, slow: 0, tirs: [0, 0], poss: [0, 0], cadre: false, labels: '' };
     S.T[0].ps = equipe(0, c(us), formU, 1); S.T[1].ps = equipe(1, c(op), formA, 2);
     // ton joueur
-    const want = cfg.poste === 'MOC' ? 'MC' : cfg.poste;
-    let u = S.T[0].ps.find(p => p.role === want) || S.T[0].ps.find(p => p.role === 'MC');
-    if (cfg.poste === 'MOC') u.f += .14;
+    const want = PV.ligne === 'attaque' ? 'BU' : cfg.poste === 'MOC' ? 'MC' : cfg.poste;
+    const cands = S.T[0].ps.filter(p => p.role === want);
+    let u = (PV.cote && cands.find(p => Math.sign(p.l) === PV.cote)) || cands[0] || S.T[0].ps.find(p => p.role === 'MC');
+    if (PV.ligne === 'attaque') u.f -= .1; else if (cfg.poste === 'MOC') u.f += .14;
     u.user = true; u.at = Object.assign({}, cfg.at); u.nom = cfg.moi.nom; u.num = cfg.moi.num; S.user = u;
     scene.remove(u.m.o); if (u.m.humain) Humain.liberer(u.m); u.m = modele(us.c1, us.c2, cfg.moi.peau || '#d9a47a', u.gk ? 1 : 0, u.num, cfg.moi.look, { humain: true });
     etiquette(cfg.moi.nom.split(' ').slice(-1)[0] + ' ' + cfg.moi.num);
@@ -601,7 +603,7 @@ const Match3D = (() => {
     let x = dir * (p.f + push) * 40 + b.x * .42;
     const own = -dir * HL;
     if (!attaque) x = dir * Math.max(dir * x, dir * own + 8 + (p.f + 1) * 6) * 1;
-    let z = p.l * (attaque ? 27 : 21) + b.z * (attaque ? .18 : .32);
+    let z = p.l * dir * (attaque ? 27 : 21) + b.z * (attaque ? .18 : .32);
     // ne pas dépasser la ligne de but adverse
     x = cl(x, -HL + 3, HL - 3);
     if (attaque && (p.role === 'BU' || p.role === 'AIL')) x = dir > 0 ? Math.min(x, HL - 9) : Math.max(x, -HL + 9);
@@ -615,7 +617,7 @@ const Match3D = (() => {
       let x = p.gk ? -dir * (HL - 1.2) : dir * Math.min(-1.5, (p.f - .05) * 46) ;
       if (!p.gk) x = -dir * Math.max(1.5, -(p.f - .05) * 46 * 1);
       x = p.gk ? -dir * (HL - 1.2) : -dir * cl(-(p.f) * 44 + 2, 2, HL - 4);
-      p.x = x; p.z = p.l * 24; p.vx = p.vz = 0; p.stun = p.dive = p.slide = 0; p.fx = dir; p.fz = 0;
+      p.x = x; p.z = p.l * dir * 24; p.vx = p.vz = 0; p.stun = p.dive = p.slide = 0; p.fx = dir; p.fz = 0;
     }
     const T = S.T[team], tk = T.ps.filter(p => p.role === 'BU' || p.role === 'MC').sort((a, c) => Math.abs(a.x) - Math.abs(c.x))[0];
     tk.x = -T.dir * .4; tk.z = 0;

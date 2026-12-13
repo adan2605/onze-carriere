@@ -1,14 +1,24 @@
 // ===== Onze Carrière : données du jeu (équipes et joueurs fictifs) =====
 const POSTES = {
-  GB:  { nom: 'Gardien', court: 'GB', x: 50, y: 92 },
-  DC:  { nom: 'Défenseur central', court: 'DC', x: 50, y: 76 },
-  DL:  { nom: 'Latéral', court: 'DL', x: 15, y: 70 },
-  MDC: { nom: 'Milieu défensif', court: 'MDC', x: 50, y: 60 },
-  MC:  { nom: 'Milieu central', court: 'MC', x: 30, y: 48 },
-  MOC: { nom: 'Milieu offensif', court: 'MOC', x: 50, y: 34 },
-  AIL: { nom: 'Ailier', court: 'AIL', x: 85, y: 26 },
-  BU:  { nom: 'Buteur', court: 'BU', x: 50, y: 14 }
+  GB:  { nom: 'Gardien', court: 'GB', x: 50, y: 89 },
+  DC:  { nom: 'Défenseur central', court: 'DC', x: 50, y: 75 },
+  DL:  { nom: 'Latéral', court: 'DL', x: 15, y: 70, cache: true },
+  DG:  { nom: 'Latéral gauche', court: 'DG', x: 13, y: 70, base: 'DL', cote: -1 },
+  DD:  { nom: 'Latéral droit', court: 'DD', x: 87, y: 70, base: 'DL', cote: 1 },
+  MDC: { nom: 'Milieu défensif', court: 'MDC', x: 50, y: 61.5 },
+  MC:  { nom: 'Milieu central', court: 'MC', x: 50, y: 48 },
+  MG:  { nom: 'Milieu gauche', court: 'MG', x: 13, y: 48, base: 'AIL', cote: -1, ligne: 'milieu' },
+  MD:  { nom: 'Milieu droit', court: 'MD', x: 87, y: 48, base: 'AIL', cote: 1, ligne: 'milieu' },
+  MOC: { nom: 'Milieu offensif', court: 'MOC', x: 50, y: 34.5 },
+  AIL: { nom: 'Ailier', court: 'AIL', x: 85, y: 26, cache: true },
+  AG:  { nom: 'Ailier gauche', court: 'AG', x: 15, y: 22, base: 'AIL', cote: -1 },
+  AD:  { nom: 'Ailier droit', court: 'AD', x: 85, y: 22, base: 'AIL', cote: 1 },
+  SA:  { nom: 'Second attaquant', court: 'SA', x: 50, y: 21, base: 'MOC', ligne: 'attaque' },
+  BU:  { nom: 'Buteur', court: 'BU', x: 50, y: 7.5 }
 };
+// poste de base (règles, attributs, styles) et poste affiché
+const posteBase = k => (POSTES[k] && POSTES[k].base) || k;
+const posteAff = p => POSTES[(p && p.var) || (p && p.poste)] || POSTES.MC;
 
 // Attributs : VIT vitesse, TIR tir, PAS passe, DRI dribble, DEF défense, PHY physique,
 // PLO plongeon, REF réflexes, POS placement, REL relance (gardien)

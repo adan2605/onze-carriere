@@ -57,6 +57,9 @@
       const idx = n => D.bones.findIndex(b => b.n === n);
       D.i = {}; for (const n of ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', 'LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm', 'LeftUpLeg', 'RightUpLeg', 'LeftLeg', 'RightLeg', 'LeftFoot', 'RightFoot', 'LeftShoulder', 'RightShoulder', 'LeftHand', 'RightHand']) D.i[n] = idx(n);
       // angle d'abduction des bras au repos (pose en A) : on les ramène le long du corps
+      D.dir = D.bones.map((b, i) => { const ch = D.bones.findIndex(c => c.p === i); const v = ch >= 0 ? D.restP[ch].clone().sub(D.restP[i]) : new THREE.Vector3(0, 1, 0); return v.normalize().applyQuaternion(D.restW[i]); });
+      // D.dir doit être exprimé dans le repère local de repos de l'os
+      D.dir = D.dir.map((v, i) => v.applyQuaternion(D.restW[i].clone().invert()));
       const ab = s => { const a = D.restP[D.i[s + 'Arm']], b = D.restP[D.i[s + 'ForeArm']]; return Math.atan2(Math.abs(b.x - a.x), a.y - b.y); };
       D.abd = (ab('Left') + ab('Right')) / 2;
       H.pret = true;
@@ -270,6 +273,8 @@ vec2 chiffre(float d, vec2 q){ if (q.x < 0. || q.x > 1. || q.y < 0. || q.y > 1.)
     const epL = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -.1), epR = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), .1);
     const epLi = epL.clone().invert(), epRi = epR.clone().invert();
     const hip0 = D.restP[I.Hips].clone();
+    const cib = {}, vd = new THREE.Vector3(), vt = new THREE.Vector3(), dq = new THREE.Quaternion();
+    cib[I.LeftArm] = ['A1', 0]; cib[I.LeftForeArm] = ['A1', 1]; cib[I.RightArm] = ['A2', 0]; cib[I.RightForeArm] = ['A2', 1];
     // doigts légèrement repliés (repos) : flexion autour de l'axe avant
     const axeDoigt = new THREE.Vector3(0, 0, 1), doigt = {};
     D.bones.forEach((b, i) => { const mm = /^(Left|Right)Hand(Index|Middle|Ring|Pinky|Thumb)(\d)$/.exec(b.n); if (mm) doigt[i] = [mm[1] === 'Left' ? 1 : -1, mm[2] === 'Thumb' ? .35 : [.55, .8, .6][+mm[3] - 1]]; });
@@ -291,6 +296,17 @@ vec2 chiffre(float d, vec2 q){ if (q.x < 0. || q.x > 1. || q.y < 0. || q.y > 1.)
           Dw[i].multiply(q);
         }
         Nw[i].copy(Dw[i]).multiply(D.restW[i]);
+        const ci = R.cible && cib[i];
+        if (ci) {
+          // direction imposée (espace du modèle simple) : on tourne l'os pour qu'il pointe vers la cible
+          const t = R.cible[ci[0]] && R.cible[ci[0]][ci[1]];
+          if (t) {
+            vd.copy(D.dir[i]).applyQuaternion(pin.copy(D.restW[i]).invert()).applyQuaternion(Nw[i]);
+            vt.set(t[0], t[1], t[2]).normalize().applyQuaternion(fromRig);
+            dq.setFromUnitVectors(vd.normalize(), vt);
+            Dw[i].premultiply(dq); Nw[i].copy(Dw[i]).multiply(D.restW[i]);
+          }
+        }
       }
       for (let i = 0; i < nB; i++) {
         const p = D.bones[i].p;
@@ -319,7 +335,10 @@ vec2 chiffre(float d, vec2 q){ if (q.x < 0. || q.x > 1. || q.y < 0. || q.y > 1.)
       if (R.pieds) { grp.updateMatrixWorld(true); for (const f of R.pieds) { f.b.getWorldPosition(vp); grp.worldToLocal(vp); f.m.position.set(vp.x + .05, .012, vp.z); } }
     };
     // attente d'une reprise de jeu : appui sur une jambe, genoux souples, buste un peu en avant, bras libres
+    // mains derrière le dos : directions du bras et de l'avant-bras (x avant, y haut, z côté droit)
+    const DOS = { A1: [[-.35, -.93, -.12], [-.3, -.32, .9]], A2: [[-.35, -.93, .12], [-.3, -.32, -.9]] };
     R.attente = function (t) {
+      R.cible = DOS;
       const br = Math.sin(t * 1.8) * .5, sw = Math.sin(t * .45);
       R.b.position.set(0, -.025 + br * .004, .012 * sw); R.b.rotation.set(.03 * sw, 0, -.04);
       R.torse.rotation.set(-.02 * sw, .04, -.1 - br * .01);

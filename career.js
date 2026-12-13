@@ -660,7 +660,7 @@ function semaineMercato() {
   for (let i = 0; i < nb; i++) {
     const buyer = pick(G.teams.filter(t => t.id !== p.club)), seller = pick(G.teams.filter(t => t.id !== buyer.id && teamOvr(t) <= teamOvr(buyer) + 3));
     if (!seller) continue;
-    const pos = pick(Object.keys(POSTES)), stl = STYLES[pos].find(s => s.tags.includes(buyer.tac)) || STYLES[pos][0];
+    const pos = pick(Object.keys(POSTES).filter(k => !POSTES[k].base)), stl = STYLES[pos].find(s => s.tags.includes(buyer.tac)) || STYLES[pos][0];
     const fee = Math.round((.5 + R() * 2) * Math.exp((teamOvr(buyer) - 60) / 9) * 10) / 10;
     if (fee > buyer.budget * .6) continue;
     buyer.budget -= fee * .5; seller.budget += fee * .5;
@@ -917,7 +917,7 @@ function finCarriere(motif) {
   const t = totaux(), clubs = [...new Set(G.histo.map(h => h.club))];
   const tro = {}; for (const x of p.trophees) tro[x.comp] = (tro[x.comp] || 0) + 1;
   const aw = {}; for (const x of p.awards) aw[x.t] = (aw[x.t] || 0) + 1;
-  $('fin').innerHTML = `<p class="hl">Fin de carrière</p><h2>${esc(p.nom)}</h2><p class="mut">${esc(G.motifFin)} ${esc(POSTES[p.poste].nom)} · ${esc(p.nat)}</p>
+  $('fin').innerHTML = `<p class="hl">Fin de carrière</p><h2>${esc(p.nom)}</h2><p class="mut">${esc(G.motifFin)} ${esc(posteAff(p).nom)} · ${esc(p.nat)}</p>
     <div class="grid2">${carte()}<div class="pan"><h4>Bilan</h4>
       <div class="row"><span>Saisons</span><b>${t.saisons}</b></div><div class="row"><span>Matchs</span><b>${t.mj}</b></div>
       <div class="row"><span>Buts</span><b>${t.buts}</b></div><div class="row"><span>Passes déc.</span><b>${t.passD}</b></div>
@@ -1008,7 +1008,7 @@ function bulleTuto() {
 function jauge(nom, val) { const col = val > 65 ? 'var(--ok)' : val > 35 ? '#ffc94d' : 'var(--bad)'; return `<div class="jg"><span>${nom}</span><i><b style="width:${val}%;background:${col}"></b></i><em>${Math.round(val)}</em></div>`; }
 function carte(p = G.j1) {
   const a = attrsEff(p), b = style(p).bonus, keys = cles6(p);
-  return `<div class="card"><div class="cg"><div class="co"><b>${ovr(p)}</b><span>${POSTES[p.poste].court}</span></div>
+  return `<div class="card"><div class="cg"><div class="co"><b>${ovr(p)}</b><span>${posteAff(p).court}</span></div>
     <div class="cav">${avatar(p)}</div></div>
     <div class="cn">${esc(p.nom)}</div><div class="cs">${esc(style(p).nom)}</div>
     <div class="ca">${keys.map(k => `<div><b>${a[k]}</b><span>${k}${b[k] ? '<i>+' + b[k] + '</i>' : ''}</span></div>`).join('')}</div></div>`;
@@ -1027,7 +1027,7 @@ function ecusson(t) { return `<i class="ecu" style="--a:${t.c1};--b:${t.c2}"><sp
 function hexa(n, cls) { return `<div class="hexa ${cls || ''}"><svg viewBox="0 0 100 100"><polygon points="50,4 92,27 92,73 50,96 8,73 8,27"/><polygon class="in" points="50,16 81,33 81,67 50,84 19,67 19,33"/></svg><b>${n}</b></div>`; }
 function idJoueur(p) {
   const coach = p.coach, role = coach >= 75 ? 'Joueur clé' : coach >= 55 ? 'Titulaire' : coach >= 35 ? 'Rotation' : 'Remplaçant';
-  return `<div class="vid"><h2>${esc(p.nom)}</h2><div class="pills">${natPill(p)}<span class="pp">${POSTES[p.poste].court}</span><span class="pp ov">${ovr(p)}</span></div>
+  return `<div class="vid"><h2>${esc(p.nom)}</h2><div class="pills">${natPill(p)}<span class="pp">${posteAff(p).court}</span><span class="pp ov">${ovr(p)}</span></div>
     <div class="role"><span>${role}</span><i><b style="width:${coach}%"></b></i><button class="ib" data-a="etat" aria-label="État du joueur">${ICO.info}</button></div></div>`;
 }
 function vueAccueil() {
@@ -1202,7 +1202,7 @@ function vueStats() {
       ${histo ? `<div class="wt"><table class="tb tw"><thead><tr><th>An</th><th>Club</th><th>MJ</th><th>${gk ? 'CS' : 'Buts'}</th><th>${gk ? 'Arr.' : 'PD'}</th><th>Note</th></tr></thead><tbody>${histo}</tbody></table></div>` : '<p class="mut">Ta première saison est en cours.</p>'}
       ${p.transferts.length ? '<div class="pan"><h4>Transferts</h4><ul class="news">' + p.transferts.map(x => `<li>Saison ${x.s} : ${esc(x.club)} (${x.prix ? eur(x.prix) : 'libre'})</li>`).join('') + '</ul></div>' : ''}`;
   }
-  return `<div class="wm">Statistiques</div><div class="split"><div class="sside">${scene3d('sm')}<div class="sname"><b>${esc(p.nom)}</b><span>${natPill(p)} ${POSTES[p.poste].court} · ${p.age} ans</span></div></div>
+  return `<div class="wm">Statistiques</div><div class="split"><div class="sside">${scene3d('sm')}<div class="sname"><b>${esc(p.nom)}</b><span>${natPill(p)} ${posteAff(p).court} · ${p.age} ans</span></div></div>
     <div class="smain">${onglets([['ape', 'Aperçu'], ['sai', 'Saison'], ['car', 'Carrière']])}<div class="bluep">${corps}</div></div></div>`;
 }
 function radar(p) {
@@ -1309,7 +1309,7 @@ function jouer3D(sel, fx) {
   const same = (op.c1 || '').toLowerCase() === (us.c1 || '').toLowerCase();
   const eq = (t, c1, c2) => ({ nom: t.nom, court: t.court, c1, c2, ovr: teamOvr(t), tac: t.tac || 'Possession' });
   const ok = typeof Match3D !== 'undefined' && Match3D.dispo() && Match3D.jouer({
-    nous: eq(us, us.c1, us.c2), adv: eq(op, same ? op.c2 : op.c1, same ? op.c1 : op.c2), dom, poste: p.poste, at, fx: style().fx, mult, diff: d,
+    nous: eq(us, us.c1, us.c2), adv: eq(op, same ? op.c2 : op.c1, same ? op.c1 : op.c2), dom, poste: p.poste, var: p.var, at, fx: style().fx, mult, diff: d,
     moi: { nom: p.nom, num: p.num, peau: p.peau, look: lookJoueur(p) }, jour: fx.comp === 'L' ? R() < .55 : R() < .2, debut, scoreInit: si, duree: duree3d(), lam: [lp, lc], tireur: !!(p.tireur && p.tireur.pen), label: fx.label
   }, r => {
     const e = r.ev; if (p.poste === 'GB') e.encaisses = r.contre;
@@ -1352,7 +1352,7 @@ function ecranCreation(step) {
   }
   if (step === 1) {
     z.innerHTML = `<h2>Ton poste</h2><p class="mut">Touche un poste sur le terrain. Tu peux incarner n'importe quel poste, gardien compris.</p>
-      <div class="mini">${Object.entries(POSTES).map(([k, v]) => `<button data-p="${k}" style="left:${v.x}%;top:${v.y}%" class="${c.poste === k ? 'on' : ''}">${v.court}</button>`).join('')}</div>
+      <div class="mini">${Object.entries(POSTES).filter(([k, v]) => !v.cache).map(([k, v]) => `<button data-p="${k}" style="left:${v.x}%;top:${v.y}%" class="${c.poste === k ? 'on' : ''}">${v.court}</button>`).join('')}</div>
       <p class="c" id="cPosNom">${c.poste ? POSTES[c.poste].nom : 'Aucun poste choisi'}</p>
       <button class="big" id="cNext" ${c.poste ? '' : 'disabled'}>Choisir le style de jeu</button><button class="link" id="cBack">Retour</button>`;
     z.querySelectorAll('.mini button').forEach(b => b.onclick = () => { c.poste = b.dataset.p; c.style = null; ecranCreation(1); });
@@ -1360,7 +1360,7 @@ function ecranCreation(step) {
   }
   if (step === 2) {
     z.innerHTML = `<h2>Style de jeu · ${POSTES[c.poste].nom}</h2><p class="mut">Ton style donne des bonus d'attributs et des facilités en match.</p>
-      ${STYLES[c.poste].map(s => `<button class="sty ${c.style === s.id ? 'on' : ''}" data-s="${s.id}"><b>${esc(s.nom)}</b><span>${esc(s.desc)}</span>
+      ${STYLES[posteBase(c.poste)].map(s => `<button class="sty ${c.style === s.id ? 'on' : ''}" data-s="${s.id}"><b>${esc(s.nom)}</b><span>${esc(s.desc)}</span>
         <em>${Object.entries(s.bonus).filter(x => x[1]).map(([k, v]) => ATTR_NOMS[k] + ' +' + v).join(' · ')} — idéal : ${s.tags.join(', ')}</em></button>`).join('')}
       <button class="big" id="cNext" ${c.style ? '' : 'disabled'}>Choisir la difficulté</button><button class="link" id="cBack">Retour</button>`;
     z.querySelectorAll('.sty').forEach(b => b.onclick = () => { c.style = b.dataset.s; ecranCreation(2); });
@@ -1380,7 +1380,7 @@ function ecranCreation(step) {
     c.teams = c.monde.clubs;
     z.innerHTML = `<h2>Ton premier contrat</h2><label>Pays où tu commences<select id="cPays">${PAYS.map(x => `<option value="${x.code}" ${x.code === c.pays ? 'selected' : ''}>${esc(x.nom)}</option>`).join('')}</select></label>
       <p class="mut">Trois clubs de ce pays veulent te lancer chez les pros (une 1re division, une 2e et une 3e). Les clubs dont la tactique colle à ton style t'intégreront plus vite.</p>
-      ${c.clubs.map(id => { const t = c.teams[id], ok = STYLES[c.poste].find(s => s.id === c.style).tags.includes(t.tac); return `<button class="sty clubc ${c.club === id ? 'on' : ''}" data-c="${id}"><i style="background:${t.c1};color:${t.c2}">${t.court}</i><b>${esc(t.nom)}</b><span>${esc(ligueNom(t.pays, t.div))} · ${esc(t.tac)} · niveau ${teamOvr(t)} ${ok ? '· idéal pour ton style ✓' : ''}</span></button>`; }).join('')}
+      ${c.clubs.map(id => { const t = c.teams[id], ok = STYLES[posteBase(c.poste)].find(s => s.id === c.style).tags.includes(t.tac); return `<button class="sty clubc ${c.club === id ? 'on' : ''}" data-c="${id}"><i style="background:${t.c1};color:${t.c2}">${t.court}</i><b>${esc(t.nom)}</b><span>${esc(ligueNom(t.pays, t.div))} · ${esc(t.tac)} · niveau ${teamOvr(t)} ${ok ? '· idéal pour ton style ✓' : ''}</span></button>`; }).join('')}
       <button class="big" id="cNext" ${c.club != null ? '' : 'disabled'}>Signer et commencer</button><button class="link" id="cBack">Retour</button>`;
     z.querySelectorAll('.clubc').forEach(b => b.onclick = () => { c.club = +b.dataset.c; ecranCreation(4); });
     $('cPays').onchange = e => { c.pays = e.target.value; c.clubs = null; ecranCreation(4); };
@@ -1399,13 +1399,13 @@ function historiquePalmares() {
 }
 function nouvelleCarriere() {
   const c = creation, at = {};
-  const w = POIDS[c.poste];
+  const w = POIDS[posteBase(c.poste)];
   for (const k of Object.keys(ATTR_NOMS)) {
     const prim = w[k] ? 53 + w[k] * 25 : (c.poste === 'GB' ? 30 : (['PLO', 'REF', 'POS', 'REL'].includes(k) ? 22 : 46));
     at[k] = Math.round(cl(prim + (R() - .5) * 8, 15, 80));
   }
   G = { v: VERSION, diff: c.diff, saison: 1, annee: 2027, j: 0, k: 0, semaine: 0, clubs: c.monde.clubs, ligues: c.monde.ligues, pays: c.monde.clubs[c.club].pays, div: c.monde.clubs[c.club].div, news: [], offres: [], mercato: 'ete', pre: 2, histo: [], evt: null,
-    j1: { nom: c.nom, nat: c.nat, num: c.num, peau: c.peau, age: 17, poste: c.poste, style: c.style, at, pot: 82 + (R() * 12 | 0),
+    j1: { nom: c.nom, nat: c.nat, num: c.num, peau: c.peau, age: 17, poste: posteBase(c.poste), var: POSTES[c.poste].base ? c.poste : undefined, style: c.style, at, pot: 82 + (R() * 12 | 0),
       moral: 70, forme: 55, cond: 95, bien: 55, coach: 52, bless: null, club: c.club, salaire: 4, contrat: 3, xp: 0, pts: 0, demande: false, stats: statsVides(), transferts: [],
       sc: scVide(), inter: { sel: 0, buts: 0, passD: 0 }, interS: { sel: 0, buts: 0 }, tireur: { pen: false, cf: false }, role: 'Rotation', clause: null, clauseBasse: false,
       trophees: [], awards: [], train: {}, cpa: 30, gains: 0, libre: false },
