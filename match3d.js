@@ -369,13 +369,16 @@ const Match3D = (() => {
     for (const k of up) a[k] += 12;
     for (const k in a) a[k] = cl(Math.round(a[k]), 30, 97); return a;
   }
+  const nomMaillot = n => { const m = n.split(' '); return m.length > 1 ? m[0][0] + '. ' + m.slice(1).join(' ') : n; }; // Kylian Mbappé -> K. Mbappé
   function equipe(t, info, form, gkCol) {
-    const F = FORM[form], ps = [];
+    const F = FORM[form], ps = [], vrais = info.compo ? info.compo(F.map(x => x[0])) : [], nums = new Set(info.numPris ? [info.numPris] : []);
+    const numero = (v, i) => { let n = v && v.num && v.num < 100 && !nums.has(v.num) ? v.num : i + 1; while (nums.has(n)) n++; nums.add(n); return n; };
     F.forEach(([role, f, l], i) => {
       const gk = role === 'GB';
       const p = { team: t, i, role, f, l, gk, x: 0, z: 0, vx: 0, vz: 0, fx: 1, fz: 0, tx: 0, tz: 0, at: attrsRole(info.ovr, role),
         stun: 0, dive: 0, dvx: 0, dvz: 0, dy: 0, slide: 0, tk: 0, wind: 0, dec: R(), rep: R() * .3, phase: R() * 6, run: 0, user: false, carton: 0,
-        num: gk ? 1 : i + 1, nom: (PRENOMS[R() * PRENOMS.length | 0][0]) + '. ' + NOMS[R() * NOMS.length | 0] };
+        num: numero(vrais[i], i), nom: '' };
+      p.nom = vrais[i] ? nomMaillot(vrais[i].nom) : info.titre ? info.titre(p.num) : 'N° ' + p.num;
       p.peau = ['#f1c7a5', '#d9a47a', '#a8714a', '#7a4a2a', '#5a3620'][R() * 5 | 0]; p.m = modele(info.c1, info.c2, p.peau, gk ? gkCol : 0, p.num, null, { humain: Q.haut, lod: true });
       ps.push(p);
     });
@@ -553,7 +556,7 @@ const Match3D = (() => {
     const rgb = c => { const n = hex(c); return [n >> 16, n >> 8 & 255, n & 255]; }, dist = (a, b) => { const x = rgb(a), y = rgb(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); };
     if (dist(us.c1, op.c1) < 140) { if (dist(us.c1, op.c2) >= 140) { const t = op.c1; op.c1 = op.c2; op.c2 = t; } else { op.c1 = dist(us.c1, '#f8fafc') > 140 ? '#f8fafc' : '#111827'; op.c2 = op.c1 === '#f8fafc' ? '#111827' : '#f8fafc'; } }
     cfg.adv = op;
-    const c = (t) => ({ ovr: t.ovr, c1: t.c1, c2: t.c2 });
+    const c = (t) => ({ ovr: t.ovr, c1: t.c1, c2: t.c2, compo: t.compo, titre: t.titre, numPris: t === us ? cfg.moi.num : 0 });
     const PV = (typeof POSTES !== 'undefined' && cfg.var && POSTES[cfg.var]) || {};
     const formU = cfg.poste === 'MOC' && !PV.ligne ? '433' : PV.ligne === 'milieu' || PV.ligne === 'attaque' ? '442' : cfg.var === 'AG' || cfg.var === 'AD' ? '433' : (FORM_TAC[us.tac] || '433'), formA = FORM_TAC[op.tac] || '442';
     S = { cfg, cb, D: cfg.diff, T: [{ dir: 1, info: us, ps: [] }, { dir: -1, info: op, ps: [] }], clock: 0, min: cfg.debut || 0, half: (cfg.debut || 0) >= 45 ? 2 : 1,

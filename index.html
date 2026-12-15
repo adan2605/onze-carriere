@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Onze Carrière</title>
-<meta name="claude:search" content="Onze Carrière est un jeu de football mobile en 3D en mode carrière joueur : on crée un joueur, on choisit son poste (gardien compris), son style et sa difficulté, puis on joue des matchs complets en 3D en contrôlant son joueur au joystick, du coup d'envoi au coup de sifflet final. Saisons, coupes, sélection nationale, mercato, contrats, blessures et moral. Clubs fictifs, stade de nuit, caméra TV.">
+<meta name="claude:search" content="Onze Carrière est un jeu de football mobile en 3D en mode carrière joueur : on crée un joueur, on choisit son poste (gardien compris), son style et sa difficulté, puis on joue des matchs complets en 3D en contrôlant son joueur au joystick, du coup d'envoi au coup de sifflet final. Saisons, coupes, sélection nationale, mercato, contrats, blessures et moral. Vrais clubs et joueurs (jeu non officiel), stade de nuit, caméra TV.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -302,6 +302,7 @@ input,select{background:rgba(10,20,90,.7);border-color:rgba(255,255,255,.25);bor
 .tvs .ecu{width:52px;height:58px}.tvs .ecu span{font-size:14px}
 .tb .ecu,.rm .ecu,.cal .ecu,.oh .ecu{width:22px;height:24px;vertical-align:middle}.tb .ecu span,.rm .ecu span,.cal .ecu span{display:none}
 .tb .ecu{margin-right:8px}
+.tb .ecu,.rm .ecu,.cal .ecu{background:linear-gradient(115deg,var(--a) 56%,var(--b) 57%)}
 .t3{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:92px;padding:10px;border-radius:10px;background:linear-gradient(135deg,#2f50f5,#1d33c4);border:1px solid rgba(255,255,255,.18);box-shadow:0 6px 18px rgba(4,8,50,.35);font:800 15px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.03em;text-align:center}
 .tile svg{width:34px;height:34px}.tile:active{transform:scale(.97)}
@@ -512,14 +513,15 @@ input,select{background:rgba(10,20,90,.7);border-color:rgba(255,255,255,.25);bor
 
 <div id="modal" hidden><div class="mbox"><div id="modalBody"></div><div id="modalBtns"></div></div></div>
 
-<script src="data.js?v=6.4"></script>
-<script src="monde.js?v=6.4"></script>
-<script src="engine.js?v=6.4"></script>
+<script src="reels.js?v=6.5"></script>
+<script src="data.js?v=6.5"></script>
+<script src="monde.js?v=6.5"></script>
+<script src="engine.js?v=6.5"></script>
 <script src="three.min.js"></script>
-<script src="GLTFLoader.js?v=6.4"></script>
-<script src="SkeletonUtils.js?v=6.4"></script>
-<script src="humain.js?v=6.4"></script>
-<script src="match3d.js?v=6.4"></script>
-<script src="career.js?v=6.4"></script>
+<script src="GLTFLoader.js?v=6.5"></script>
+<script src="SkeletonUtils.js?v=6.5"></script>
+<script src="humain.js?v=6.5"></script>
+<script src="match3d.js?v=6.5"></script>
+<script src="career.js?v=6.5"></script>
 </body>
 </html>

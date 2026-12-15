@@ -1,4 +1,4 @@
-// ===== Onze Carrière : données du jeu (équipes et joueurs fictifs) =====
+// ===== Onze Carrière : données du jeu (les clubs et les joueurs sont dans reels.js) =====
 const POSTES = {
   GB:  { nom: 'Gardien', court: 'GB', x: 50, y: 89 },
   DC:  { nom: 'Défenseur central', court: 'DC', x: 50, y: 75 },
@@ -91,33 +91,9 @@ const DIFFS = [
 
 const TACTIQUES = ['Possession','Contre-attaque','Pressing haut','Bloc bas','Jeu sur les ailes','Jeu direct'];
 
-// Équipes fictives. gf/ga = buts marqués/encaissés la saison passée (34 journées), pb = balles perdues par match
-const EQUIPES_BASE = [
-  ['Olympique Valmont','OVA','#1d4ed8','#ffffff',86,84,'Possession',78,24,92,210],
-  ['Racing Port-Azur','RPA','#0ea5e9','#0b1324',84,80,'Pressing haut',72,30,98,170],
-  ['AS Montclair','ASM','#dc2626','#ffffff',82,82,'Contre-attaque',61,27,104,150],
-  ['FC Lysandre','FCL','#7c3aed','#facc15',80,77,'Possession',64,35,95,120],
-  ['Stade Bellerive','STB','#16a34a','#ffffff',78,79,'Bloc bas',49,31,112,95],
-  ['US Corvane','USC','#f97316','#111827',77,74,'Jeu sur les ailes',56,41,108,80],
-  ['Sporting Calandre','SPC','#065f46','#fde68a',76,75,'Contre-attaque',50,40,110,70],
-  ['Athletic Rocheval','ATR','#b91c1c','#1f2937',74,75,'Jeu direct',46,42,118,55],
-  ['FC Duneville','FCD','#eab308','#1e3a8a',73,72,'Pressing haut',47,46,113,50],
-  ['Union Saint-Aubrac','USA','#0f766e','#f8fafc',72,73,'Bloc bas',38,40,121,42],
-  ['Étoile Vereck','ETV','#be185d','#ffffff',71,70,'Possession',45,49,101,40],
-  ['AC Mirabel','ACM','#111827','#f43f5e',70,71,'Contre-attaque',41,47,116,35],
-  ['Real Castelmar','RCM','#f5f5f4','#7c2d12',69,68,'Jeu sur les ailes',43,52,114,30],
-  ['SC Hautmont','SCH','#4338ca','#f472b6',68,69,'Jeu direct',37,51,123,26],
-  ['Dynamo Ferrandi','DYF','#991b1b','#93c5fd',67,67,'Pressing haut',39,55,119,24],
-  ['FC Pradelle','FCP','#15803d','#facc15',65,67,'Bloc bas',31,50,127,20],
-  ['Inter Solenne','INS','#1e40af','#000000',64,64,'Possession',36,60,111,18],
-  ['Vaillante Brissac','VBR','#ca8a04','#14532d',62,63,'Jeu direct',30,63,125,15]
-];
-
-const PRENOMS = ['Lucas','Noah','Malik','Yanis','Théo','Enzo','Sami','Ilyes','Hugo','Rayan','Nolan','Adam','Kylian','Mathis','Bilal','Amadou','Ousmane','Diego','Matteo','Jonas','Lenny','Iker','Tiago','Moussa','Evan','Axel','Nabil','Kenzo','Joaquín','Elias'];
-const NOMS = ['Moreau','Diallo','Benali','Garnier','Ferreira','Lambert','Traoré','Rousseau','Okafor','Marchal','Haddad','Leroy','Camara','Vidal','Fontaine','Keita','Bernier','Santos','Mercier','Ndiaye','Aubert','Costa','Perrin','Sissoko','Delmas','Rinaldi','Brunet','Kane','Vasseur','Lopes'];
 const NATIONS = ['France','Belgique','Suisse','Maroc','Algérie','Tunisie','Sénégal','Côte d\'Ivoire','Cameroun','Canada','Portugal','Espagne','Italie','Brésil','Autre'];
 
-// ===== Compétitions (toutes fictives) =====
+// ===== Compétitions (noms génériques) =====
 const COMPETITIONS = {
   L: { nom: 'Division Élite', court: 'Championnat', ico: '🏆' },
   C: { nom: 'Coupe des Régions', court: 'Coupe nationale', ico: '🥇', tours: ['16es de finale', '8es de finale', 'Quarts de finale', 'Demi-finales', 'Finale'] },
@@ -129,31 +105,6 @@ const AGENDA_COUPE = [5, 11, 19, 25, 31];
 const AGENDA_EURO = [7, 14, 21, 28];
 const AGENDA_INTER = [9, 17, 27];
 
-// Clubs étrangers de la coupe continentale : nom, court, c1, c2, atk, def, tactique
-const CLUBS_ETRANGERS = [
-  ['Real Valdoria', 'RVD', '#fafafa', '#6d28d9', 88, 85, 'Possession'],
-  ['Kingsmoor Athletic', 'KMA', '#0c4a6e', '#fbbf24', 86, 84, 'Pressing haut'],
-  ['Rotterhaven SV', 'RSV', '#e11d48', '#ffffff', 85, 82, 'Possession'],
-  ['Kaltenberg 04', 'K04', '#facc15', '#111111', 84, 81, 'Pressing haut'],
-  ['Atlético Sierra Alta', 'ASA', '#b91c1c', '#ffffff', 82, 85, 'Contre-attaque'],
-  ['Calcio Montebruno', 'CMB', '#1e3a8a', '#e5e7eb', 81, 86, 'Bloc bas'],
-  ['Sporting Lagoa', 'SLA', '#15803d', '#fde047', 81, 79, 'Contre-attaque'],
-  ['Union Brabanteau', 'UBR', '#9333ea', '#ffffff', 80, 79, 'Jeu sur les ailes'],
-  ['FK Zelengrad', 'FKZ', '#166534', '#ffffff', 79, 79, 'Jeu direct'],
-  ['Dinamo Varnesk', 'DVA', '#7f1d1d', '#93c5fd', 78, 78, 'Pressing haut'],
-  ['Dunmore Rovers', 'DRO', '#047857', '#ffffff', 77, 77, 'Jeu direct'],
-  ['Panthyreos FC', 'PTH', '#1d4ed8', '#ffffff', 76, 78, 'Bloc bas']
-];
-// Petits clubs qui entrent en coupe nationale : nom, court, c1, c2, niveau, tactique
-const CLUBS_AMATEURS = [
-  ['US Prés-Verts', 'UPV', '#16a34a', '#ffffff', 63, 'Bloc bas'], ['AS Saint-Florac', 'SFL', '#2563eb', '#ffffff', 62, 'Contre-attaque'],
-  ['Stade Roncière', 'SRO', '#dc2626', '#fde68a', 62, 'Jeu direct'], ['FC Hautes-Combes', 'FHC', '#0f766e', '#ffffff', 61, 'Bloc bas'],
-  ['Entente Vallon', 'EVA', '#a16207', '#111827', 60, 'Jeu direct'], ['JS Castelnoir', 'JSC', '#111827', '#f8fafc', 60, 'Contre-attaque'],
-  ['Olympique Marnay', 'OMA', '#7c3aed', '#ffffff', 59, 'Jeu sur les ailes'], ['AC Bord-de-Loue', 'ABL', '#0891b2', '#ffffff', 58, 'Bloc bas'],
-  ['RC Cévenol', 'RCC', '#b45309', '#ffffff', 58, 'Jeu direct'], ['US Pierrefeu', 'UPF', '#be123c', '#ffffff', 57, 'Contre-attaque'],
-  ['FC Trois-Rivières', 'F3R', '#1d4ed8', '#facc15', 57, 'Pressing haut'], ['Avenir Saint-Gond', 'ASG', '#15803d', '#111827', 56, 'Bloc bas'],
-  ['Cheminots de Lure', 'CDL', '#4b5563', '#f97316', 55, 'Jeu direct'], ['SA Bréhal-Mer', 'SBM', '#0ea5e9', '#ffffff', 55, 'Jeu sur les ailes']
-];
 // Sélections nationales (niveau, couleurs) : adversaires des matchs internationaux
 const SELECTIONS = {
   'France': [85, '#1e3a8a', '#ffffff'], 'Belgique': [82, '#dc2626', '#facc15'], 'Suisse': [78, '#dc2626', '#ffffff'],
