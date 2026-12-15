@@ -352,6 +352,78 @@ vec2 chiffre(float d, vec2 q){ if (q.x < 0. || q.x > 1. || q.y < 0. || q.y > 1.)
     R.sync();
     return R;
   }
-  function liberer(R) { if (!R || !R.meshes) return; R.mat.dispose(); for (const m of R.meshes) if (m.material !== R.mat) m.material.dispose(); }
-  window.Humain = { charger, creer, liberer, etat: H };
+
+  // ---------- ailier n°17 : modèle GLB (même squelette de 52 os), piloté par les mêmes contrôleurs
+  const A17 = { pret: false, err: null, attente: null, gltf: null };
+  function chargerAilier() {
+    if (A17.attente) return A17.attente;
+    if (!THREE.GLTFLoader) { A17.err = new Error('GLTFLoader absent'); return (A17.attente = Promise.reject(A17.err)); }
+    A17.attente = new Promise((ok, ko) => new THREE.GLTFLoader().load(BASE + 'ailier17_match.glb', g => { A17.gltf = g; A17.pret = true; ok(A17); }, undefined, e => { A17.err = e; console.warn('ailier17', e); ko(e); }));
+    return A17.attente;
+  }
+  // recoloration du maillot / short / chaussettes aux couleurs du club : bleu nuit -> couleur 1, turquoise -> couleur 2, ivoire conservé
+  function matClub(m, c1, c2) {
+    const k = m.clone();
+    k.userData.c1 = new THREE.Color(c1).convertSRGBToLinear(); k.userData.c2 = new THREE.Color(c2).convertSRGBToLinear();
+    k.onBeforeCompile = sh => {
+      sh.uniforms.uC1 = { value: k.userData.c1 }; sh.uniforms.uC2 = { value: k.userData.c2 };
+      sh.fragmentShader = 'uniform vec3 uC1; uniform vec3 uC2;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+  { vec3 c = diffuseColor.rgb;
+    float tq = smoothstep(.06, .22, c.g - c.r);
+    float iv = smoothstep(.28, .55, c.r);
+    float sN = clamp(dot(c, vec3(.3, .59, .11)) / .0135, .55, 1.6);
+    float sT = clamp(c.g / .56, .55, 1.3);
+    vec3 r = mix(uC1 * sN, uC2 * sT, tq);
+    diffuseColor.rgb = mix(r, c, iv); }`);
+    };
+    k.customProgramCacheKey = () => 'onze-ailier17-club';
+    return k;
+  }
+  function habillerAilier(R, o) {
+    const sc = THREE.SkeletonUtils ? THREE.SkeletonUtils.clone(A17.gltf.scene) : A17.gltf.scene.clone(true);
+    sc.updateMatrixWorld(true);
+    let skel = null; const gm = [];
+    sc.traverse(x => {
+      if (!x.isSkinnedMesh) return;
+      skel = x.skeleton; gm.push(x); x.frustumCulled = false; x.castShadow = !!o.ombres;
+      const mats = Array.isArray(x.material) ? x.material : [x.material];
+      const nm = mats.map(m => /Maillot|Short|Chaussettes/.test(m.name) && o.club !== false ? matClub(m, o.kit, o.acc) : m);
+      x.material = Array.isArray(x.material) ? nm : nm[0];
+    });
+    if (!skel) throw new Error('ailier17 sans squelette');
+    const gb = skel.bones, root = gb.find(b => !(b.parent && b.parent.isBone));
+    // rotations de repos (repère du rig) et correspondance avec le squelette du jeu
+    const rq = new THREE.Quaternion(); root.parent.getWorldQuaternion(rq); const inv0 = rq.clone().invert();
+    const restG = gb.map(b => inv0.clone().multiply(b.getWorldQuaternion(new THREE.Quaternion())));
+    const par = gb.map(b => gb.indexOf(b.parent));
+    const map = gb.map(b => D.bones.findIndex(x => x.n === b.name));
+    const hipG = root.position.clone(), hip0 = D.restP[D.i.Hips].clone();
+    const nB = R.bones.length, Wg = new Array(nB), Dw = gb.map(() => new THREE.Quaternion()), Wn = gb.map(() => new THREE.Quaternion()), tq = new THREE.Quaternion();
+    for (let i = 0; i < nB; i++) Wg[i] = new THREE.Quaternion();
+    const rig = R.meshes[0].parent;
+    for (const m of R.meshes) m.visible = false;
+    rig.add(sc);
+    const sync0 = R.sync;
+    R.sync = function () {
+      sync0();
+      // rotation monde (repère du rig) de chaque os du jeu, puis écart par rapport au repos
+      for (let i = 0; i < nB; i++) { const p = D.bones[i].p; Wg[i].copy(p >= 0 ? Wg[p] : tq.identity()).multiply(R.bones[i].quaternion); }
+      for (let j = 0; j < gb.length; j++) {
+        const i = map[j];
+        if (i >= 0) Dw[j].copy(Wg[i]).multiply(tq.copy(D.restW[i]).invert()); else Dw[j].copy(par[j] >= 0 ? Dw[par[j]] : tq.identity());
+        Wn[j].copy(Dw[j]).multiply(restG[j]);
+        gb[j].quaternion.copy(par[j] >= 0 ? tq.copy(Wn[par[j]]).invert().multiply(Wn[j]) : Wn[j]);
+      }
+      const bp = R.bones[0].position;
+      root.position.set(hipG.x + bp.x - hip0.x, hipG.y + bp.y - hip0.y, hipG.z + bp.z - hip0.z);
+    };
+    R.ailier = sc; R.sync();
+    return R;
+  }
+  function liberer(R) {
+    if (!R || !R.meshes) return; R.mat.dispose(); for (const m of R.meshes) if (m.material !== R.mat) m.material.dispose();
+    if (R.ailier) R.ailier.traverse(x => { if (x.isSkinnedMesh) (Array.isArray(x.material) ? x.material : [x.material]).forEach(m => { if (m.userData.c1) m.dispose(); }); });
+  }
+  function creerAilier(o) { const R = creer(o); if (!R || !A17.pret) return R; return habillerAilier(R, o); }
+  window.Humain = { charger, creer, liberer, etat: H, chargerAilier, creerAilier, ailier: A17 };
 })();
