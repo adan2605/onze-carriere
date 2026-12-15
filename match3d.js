@@ -500,7 +500,7 @@ const Match3D = (() => {
         const sv = scene, svq = Q.haut; scene = V.scene; Q.haut = true;
         const snap = G3.torse ? Object.assign({}, G3) : null; geoJoueurs();
         if (V.m && V.m.humain) Humain.liberer(V.m);
-        V.m = modele(o.c1, o.c2, o.peau || '#d9a47a', o.gk ? 1 : 0, o.num || 9, o.look, { humain: true, detail: true });
+        V.m = modele(o.c1, o.c2, o.peau || '#d9a47a', o.gk ? 1 : 0, o.num || 9, o.look, { humain: true, detail: true, ailier: !o.gk });
         if (!V.m.humain && window.Humain && !Humain.etat.err) Humain.charger().then(() => { V.key = null; if (V.el && V.o) vitrine(V.el, V.o); }).catch(() => {});
         scene = sv; Q.haut = svq; if (snap) Object.assign(G3, snap);
         V.m.o.traverse(x => { if (x.isMesh) x.castShadow = true; });
@@ -568,9 +568,8 @@ const Match3D = (() => {
     let u = (PV.cote && cands.find(p => Math.sign(p.l) === PV.cote)) || cands[0] || S.T[0].ps.find(p => p.role === 'MC');
     if (PV.ligne === 'attaque') u.f -= .1; else if (cfg.poste === 'MOC') u.f += .14;
     u.user = true; u.at = Object.assign({}, cfg.at); u.nom = cfg.moi.nom; u.num = cfg.moi.num; S.user = u;
-    scene.remove(u.m.o); if (u.m.humain) Humain.liberer(u.m); u.m = modele(us.c1, us.c2, cfg.moi.peau || '#d9a47a', u.gk ? 1 : 0, u.num, cfg.moi.look, { humain: true });
+    scene.remove(u.m.o); if (u.m.humain) Humain.liberer(u.m); u.m = modele(us.c1, us.c2, cfg.moi.peau || '#d9a47a', u.gk ? 1 : 0, u.num, cfg.moi.look, { humain: true, ailier: !u.gk });
     etiquette(cfg.moi.nom.split(' ').slice(-1)[0] + ' ' + cfg.moi.num);
-    placerAilier17();
     S.all = S.T[0].ps.concat(S.T[1].ps);
     pluie(false); planEvenements();
     if (S.half === 2) { S.T[0].dir = -1; S.T[1].dir = 1; }
@@ -586,16 +585,6 @@ const Match3D = (() => {
     resize();
     cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(boucle);
     return true;
-  }
-  // l'ailier n°17 (modèle 3D dédié) joue dans ton équipe, sur une aile, si ce n'est pas ton poste
-  function placerAilier17() {
-    if (!Q.haut || !window.Humain || !Humain.ailier || !Humain.ailier.pret || !Humain.etat.pret) return;
-    const ps = S.T[0].ps.filter(p => !p.user && !p.gk);
-    const a = ps.find(p => p.role === 'AIL') || ps.find(p => p.role === 'BU') || ps.find(p => p.role === 'MOC');
-    if (!a || ps.some(p => p.num === 17 && p !== a)) return;
-    a.num = 17; a.nom = 'A. Valère';
-    scene.remove(a.m.o); if (a.m.humain) Humain.liberer(a.m);
-    a.m = modele(S.T[0].info.c1, S.T[0].info.c2, '#7a4a2a', 0, 17, null, { humain: true, lod: true, ailier: true });
   }
   function nettoyer() {
     if (!S) return;
@@ -1351,6 +1340,6 @@ const Match3D = (() => {
   // crochet de test (avance la simulation sans rendu)
   const dbg = { S: () => S, avance(sec) { if (!S) return; const n = Math.round(sec * 60); for (let i = 0; i < n && S && S.state !== 'fin' && S.state !== 'mt'; i++) etape(1 / 60); }, mt() { const b = document.getElementById('mtGo'); if (b) b.click(); } };
   // précharge le joueur réaliste dès l'ouverture du jeu
-  if (window.Humain && dispo()) setTimeout(() => Humain.charger().then(() => Humain.chargerAilier && Q.haut && Humain.chargerAilier()).catch(() => {}), 200);
+  if (window.Humain && dispo()) setTimeout(() => Humain.charger().then(() => Humain.chargerAilier()).then(() => { V.key = null; if (V.el && V.o) vitrine(V.el, V.o); }).catch(() => {}), 200);
   return { dispo, jouer, resize, vitrine, _dbg: dbg };
 })();

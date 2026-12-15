@@ -362,19 +362,37 @@ vec2 chiffre(float d, vec2 q){ if (q.x < 0. || q.x > 1. || q.y < 0. || q.y > 1.)
     return A17.attente;
   }
   // recoloration du maillot / short / chaussettes aux couleurs du club : bleu nuit -> couleur 1, turquoise -> couleur 2, ivoire conservé
-  function matClub(m, c1, c2) {
+  // numéro du joueur : carte UV -> boîte du numéro (2 chiffres), dessiné avec l'atlas de chiffres du jeu
+  const NUMTEX = {};
+  function numTex(nom) { if (!NUMTEX[nom]) { const t = new THREE.TextureLoader().load(BASE + 'ailier17_num_' + nom + '.png'); t.flipY = false; t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; NUMTEX[nom] = t; } return NUMTEX[nom]; }
+  function matClub(m, c1, c2, num, numC, part) {
     const k = m.clone();
     k.userData.c1 = new THREE.Color(c1).convertSRGBToLinear(); k.userData.c2 = new THREE.Color(c2).convertSRGBToLinear();
+    const fc = new THREE.Color(numC || c2), lum = fc.r * .3 + fc.g * .59 + fc.b * .11;
+    const n = Math.max(0, Math.min(99, num | 0));
     k.onBeforeCompile = sh => {
       sh.uniforms.uC1 = { value: k.userData.c1 }; sh.uniforms.uC2 = { value: k.userData.c2 };
-      sh.fragmentShader = 'uniform vec3 uC1; uniform vec3 uC2;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      sh.uniforms.uNumMap = { value: numTex(part) }; sh.uniforms.uAtlas = { value: atlasChiffres() };
+      sh.uniforms.uN = { value: new THREE.Vector2(n < 10 ? -1 : (n / 10 | 0), n % 10) };
+      sh.uniforms.uNF = { value: fc.clone().convertSRGBToLinear() }; sh.uniforms.uNO = { value: new THREE.Color(lum > .8 ? '#0b0b0b' : '#f8fafc').convertSRGBToLinear() };
+      sh.fragmentShader = 'uniform vec3 uC1; uniform vec3 uC2; uniform sampler2D uNumMap; uniform sampler2D uAtlas; uniform vec2 uN; uniform vec3 uNF; uniform vec3 uNO;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
   { vec3 c = diffuseColor.rgb;
     float tq = smoothstep(.06, .22, c.g - c.r);
     float iv = smoothstep(.28, .55, c.r);
     float sN = clamp(dot(c, vec3(.3, .59, .11)) / .0135, .55, 1.6);
     float sT = clamp(c.g / .56, .55, 1.3);
     vec3 r = mix(uC1 * sN, uC2 * sT, tq);
-    diffuseColor.rgb = mix(r, c, iv); }`);
+    diffuseColor.rgb = mix(r, c, iv);
+    vec4 nm = texture2D(uNumMap, vUv);
+    if (nm.b > .5) {
+      vec2 q = nm.rg; float d, fx;
+      if (uN.x < 0.) { d = uN.y; fx = (q.x - .25) * 2.; } else { d = q.x < .5 ? uN.x : uN.y; fx = fract(q.x * 2.); }
+      if (fx > 0. && fx < 1.) {
+        vec4 g = texture2D(uAtlas, vec2((d + fx) / 10., q.y));
+        diffuseColor.rgb = mix(diffuseColor.rgb, uNO, g.g);
+        diffuseColor.rgb = mix(diffuseColor.rgb, uNF, g.r);
+      }
+    } }`);
     };
     k.customProgramCacheKey = () => 'onze-ailier17-club';
     return k;
@@ -387,7 +405,7 @@ vec2 chiffre(float d, vec2 q){ if (q.x < 0. || q.x > 1. || q.y < 0. || q.y > 1.)
       if (!x.isSkinnedMesh) return;
       skel = x.skeleton; gm.push(x); x.frustumCulled = false; x.castShadow = !!o.ombres;
       const mats = Array.isArray(x.material) ? x.material : [x.material];
-      const nm = mats.map(m => /Maillot|Short|Chaussettes/.test(m.name) && o.club !== false ? matClub(m, o.kit, o.acc) : m);
+      const nm = mats.map(m => /Maillot|Short|Chaussettes/.test(m.name) ? matClub(m, o.kit, o.acc, o.num, o.numC, /Short/.test(m.name) ? 'short' : 'maillot') : m);
       x.material = Array.isArray(x.material) ? nm : nm[0];
     });
     if (!skel) throw new Error('ailier17 sans squelette');
